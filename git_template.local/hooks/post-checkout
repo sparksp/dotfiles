@@ -1,0 +1,4 @@
+[ "${3:-0}" = "1" ] || return 0
+
+. "$HOME/.git_template.local/hooks/refresh-composer-autoload"
+refresh_composer_autoload "$1" "$2"

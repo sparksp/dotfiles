@@ -1,0 +1,37 @@
+# Shared by post-checkout and post-merge. Sourced, so use return rather than exit.
+
+run_composer() {
+  if [ -x vendor/bin/sail ]; then
+    vendor/bin/sail composer "$@"
+  elif command -v composer >/dev/null 2>&1; then
+    composer "$@"
+  fi
+}
+
+composer_files_changed() {
+  previous_head=$1
+  next_head=$2
+
+  [ -n "$previous_head" ] && [ -n "$next_head" ] || return 0
+
+  git diff --quiet "$previous_head" "$next_head" -- composer.json composer.lock
+  [ $? -eq 0 ] && return 1
+
+  return 0
+}
+
+refresh_composer_autoload() {
+  previous_head=$1
+  next_head=$2
+
+  [ -f composer.json ] || return 0
+
+  PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.composer/vendor/bin:$PATH"
+  export PATH
+
+  if [ ! -f vendor/autoload.php ] || composer_files_changed "$previous_head" "$next_head"; then
+    run_composer install --no-interaction || true
+  else
+    run_composer dump-autoload --no-interaction || true
+  fi
+}
