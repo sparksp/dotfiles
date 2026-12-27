@@ -1,0 +1,2 @@
+. "$HOME/.git_template.local/hooks/refresh-composer-autoload"
+refresh_composer_autoload "$(git rev-parse ORIG_HEAD)" "$(git rev-parse HEAD)"
